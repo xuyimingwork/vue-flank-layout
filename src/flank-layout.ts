@@ -1,12 +1,7 @@
 import {
-  computed,
   defineComponent,
   getCurrentInstance,
   h,
-  onBeforeUpdate,
-  ref,
-  useSlots,
-  watch,
   type PropType,
   type VNode,
 } from 'vue-demi'
@@ -35,23 +30,9 @@ const FlankLayoutOptions = defineComponent({
     end: Object as PropType<FlankChild>,
     transition: String,
   },
-  setup(props) {
+  setup(props, { slots }) {
     ensureFlankLayoutStyle()
     const instance = getCurrentInstance()
-    const liveSlots = useSlots()
-    const slotNames = ref(Object.keys(liveSlots))
-
-    onBeforeUpdate(() => {
-      slotNames.value = Object.keys(liveSlots)
-    })
-
-    const regions = computed(() => {
-      return REGION_KEYS.filter((key) => {
-        const child = props[key]
-        if (child && typeof child === 'object' && 'visible' in child) return !!child.visible
-        return slotNames.value.includes(slotNameOf(key))
-      })
-    })
 
     function transitionNameFor(key: RegionKey): string | undefined {
       const animate = props[key]?.animate
@@ -60,33 +41,31 @@ const FlankLayoutOptions = defineComponent({
       return undefined
     }
 
+    // `visible` wins when the config sets it. Otherwise the region is shown
+    // only when that slot was passed. Read slots here: this runs from render,
+    // after Vue has already updated them, including a v-if on the slot.
+    function shownRegions(): RegionKey[] {
+      return REGION_KEYS.filter((key) => {
+        const child = props[key]
+        if (child && typeof child === 'object' && 'visible' in child) return !!child.visible
+        return !!slots[slotNameOf(key)]
+      })
+    }
+
     // Regions that have been shown with a transition name. The <Transition>
     // has to stay mounted when the region hides: if it unmounts with the
     // region, Vue skips leave, and the next show is a fresh mount with no enter.
-    const heldTransitions = ref<RegionKey[]>([])
+    let heldTransitions: RegionKey[] = []
 
-    watch(
-      () =>
-        REGION_KEYS.map((key) => {
-          return `${key}:${transitionNameFor(key) ?? ''}:${regions.value.includes(key) ? 1 : 0}`
-        }).join('|'),
-      () => {
-        const next = new Set(heldTransitions.value)
-        for (const key of REGION_KEYS) {
-          const name = transitionNameFor(key)
-          if (!name) next.delete(key)
-          else if (regions.value.includes(key)) next.add(key)
-        }
-        const ordered = REGION_KEYS.filter((key) => next.has(key))
-        if (
-          ordered.length !== heldTransitions.value.length ||
-          ordered.some((key, index) => key !== heldTransitions.value[index])
-        ) {
-          heldTransitions.value = ordered
-        }
-      },
-      { immediate: true },
-    )
+    function rememberHeld(shown: readonly RegionKey[]) {
+      const next = new Set(heldTransitions)
+      for (const key of REGION_KEYS) {
+        const name = transitionNameFor(key)
+        if (!name) next.delete(key)
+        else if (shown.includes(key)) next.add(key)
+      }
+      heldTransitions = REGION_KEYS.filter((key) => next.has(key))
+    }
 
     function renderRegion(key: RegionKey, shown: boolean, held: boolean): VNode | null {
       const name = transitionNameFor(key)
@@ -101,7 +80,7 @@ const FlankLayoutOptions = defineComponent({
               class: [`${BLOCK}__${key}`, child?.class],
               style: child?.style,
             },
-            liveSlots[slotNameOf(key)]?.(),
+            slots[slotNameOf(key)]?.(),
           )
         : null
       if (!name || !mountTransition) return region
@@ -109,8 +88,9 @@ const FlankLayoutOptions = defineComponent({
     }
 
     return () => {
-      const names = regions.value
-      const held = heldTransitions.value
+      const names = shownRegions()
+      rememberHeld(names)
+      const held = heldTransitions
       const ownClass = [
         BLOCK,
         `${BLOCK}--${props.direction}`,
