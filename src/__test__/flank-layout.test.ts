@@ -3,7 +3,7 @@ import { mount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
 import { createSSRApp } from 'vue'
 import { renderToString } from 'vue/server-renderer'
-import { FlankLayout, install } from '../flank-layout'
+import { FlankLayout } from '../flank-layout'
 import { FLANK_LAYOUT_STYLE_ID } from '../style'
 
 const wrappers: VueWrapper[] = []
@@ -214,9 +214,8 @@ describe('FlankLayout', () => {
       })
       const wrapper = mount(Host)
       wrappers.push(wrapper)
-      install(wrapper.vm.$.appContext.app)
+      FlankLayout.install(wrapper.vm.$.appContext.app)
       expect(wrapper.vm.$.appContext.app.component('FlankLayout')).toBe(FlankLayout)
-      expect(FlankLayout.install).toBe(install)
     })
   })
 

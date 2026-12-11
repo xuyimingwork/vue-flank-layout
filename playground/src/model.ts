@@ -1,4 +1,4 @@
-import type { FlankChild, FlankDirection } from '../../src/types'
+import type { FlankLayoutItem, FlankDirection } from '../../src/types'
 
 export const regionKeys = ['start', 'main', 'end'] as const
 export type RegionKey = (typeof regionKeys)[number]
@@ -204,9 +204,9 @@ export function activeRules(state: PlaygroundState): string[] {
   return rules
 }
 
-export function childProp(key: RegionKey, state: PlaygroundState): FlankChild | undefined {
+export function childProp(key: RegionKey, state: PlaygroundState): FlankLayoutItem | undefined {
   const item = state[key]
-  const child: FlankChild = {}
+  const child: FlankLayoutItem = {}
   if (item.visible === 'show') child.visible = true
   if (item.visible === 'hide') child.visible = false
   if (state.bindClassStyle && key === 'main') {
@@ -236,7 +236,7 @@ function slotText(key: RegionKey, size: ContentSize): string {
   return '主栏'
 }
 
-function formatChild(child: FlankChild): string {
+function formatChild(child: FlankLayoutItem): string {
   const parts: string[] = []
   if (typeof child.visible === 'boolean') parts.push(`visible: ${child.visible}`)
   if (typeof child.class === 'string') parts.push(`class: '${child.class}'`)

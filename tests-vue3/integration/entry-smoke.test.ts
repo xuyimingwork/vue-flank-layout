@@ -4,8 +4,10 @@ describe('vue-flank-layout entry', () => {
   it('should import FlankLayout from the published entry under Vue 3', async () => {
     const mod = await import('vue-flank-layout')
     expect(mod.FlankLayout.name).toBe('FlankLayout')
-    expect(mod.default).toBe(mod.FlankLayout)
-    expect(mod.FlankLayout.install).toBe(mod.install)
-    expect(mod.flankLayoutCss).toContain('.flank-layout')
+    expect(typeof mod.FlankLayout.install).toBe('function')
+    const entry = mod as Record<string, unknown>
+    expect(entry.FLANK_LAYOUT_STYLE).toBeUndefined()
+    expect(entry.install).toBeUndefined()
+    expect(entry.default).toBeUndefined()
   })
 })

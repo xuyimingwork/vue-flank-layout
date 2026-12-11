@@ -2,7 +2,7 @@
  * Layout rules ported from vue-mobius Flex.
  * Class block is `flank-layout` (the Flex block was `mo-flex`).
  */
-export const flankLayoutCss: string = `
+export const FLANK_LAYOUT_STYLE: string = `
 .flank-layout {
   display: flex;
   box-sizing: border-box;
@@ -74,6 +74,6 @@ export function ensureFlankLayoutStyle(): void {
   if (document.getElementById(FLANK_LAYOUT_STYLE_ID)) return
   const style = document.createElement('style')
   style.id = FLANK_LAYOUT_STYLE_ID
-  style.textContent = flankLayoutCss
+  style.textContent = FLANK_LAYOUT_STYLE
   document.head.appendChild(style)
 }

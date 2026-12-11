@@ -6,7 +6,7 @@
 import { FlankLayout } from 'vue-flank-layout'
 ```
 
-样式在组件首次 setup 时注入，不需要再引一份 CSS。服务端没有 `document` 时可以自己输出 `flankLayoutCss`。
+样式在组件首次 setup 时注入，不需要再引一份 CSS。
 
 ## 安装
 

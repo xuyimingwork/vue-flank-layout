@@ -1,6 +1,7 @@
+import type { DefineComponent } from 'vue'
 import { defineComponent, getCurrentInstance, h, isVue2, type PropType } from 'vue-demi'
 import { ensureFlankLayoutStyle } from './style'
-import type { FlankChild, FlankDirection, FlankLayoutApp, FlankLayoutComponent } from './types'
+import type { FlankDirection, FlankLayoutItem, FlankLayoutProps } from './types'
 
 const BLOCK = 'flank-layout'
 
@@ -11,9 +12,9 @@ const FlankLayoutOptions = defineComponent({
       type: String as PropType<FlankDirection>,
       default: 'row',
     },
-    start: Object as PropType<FlankChild>,
-    main: Object as PropType<FlankChild>,
-    end: Object as PropType<FlankChild>,
+    start: Object as PropType<FlankLayoutItem>,
+    main: Object as PropType<FlankLayoutItem>,
+    end: Object as PropType<FlankLayoutItem>,
   },
   setup(props, { slots }) {
     ensureFlankLayoutStyle()
@@ -62,10 +63,12 @@ const FlankLayoutOptions = defineComponent({
   },
 })
 
-export const FlankLayout = FlankLayoutOptions as FlankLayoutComponent
-
-export function install(app: FlankLayoutApp): void {
+function install(app: { component(name: string, component: unknown): unknown }): void {
   app.component(FlankLayoutOptions.name ?? 'FlankLayout', FlankLayout)
+}
+
+export const FlankLayout = FlankLayoutOptions as DefineComponent<FlankLayoutProps> & {
+  install(app: { component(name: string, component: unknown): unknown }): void
 }
 
 FlankLayout.install = install

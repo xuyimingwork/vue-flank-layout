@@ -1,23 +1,23 @@
 import { describe, expect, it, vi } from 'vitest'
-import { flankLayoutCss, FLANK_LAYOUT_STYLE_ID, ensureFlankLayoutStyle } from '../style'
+import { FLANK_LAYOUT_STYLE, FLANK_LAYOUT_STYLE_ID, ensureFlankLayoutStyle } from '../style'
 
-describe('flankLayoutCss', () => {
+describe('FLANK_LAYOUT_STYLE', () => {
   it('should keep region and placement rules', () => {
-    expect(flankLayoutCss).toContain('.flank-layout > .flank-layout__main')
-    expect(flankLayoutCss).toContain('flex: auto')
-    expect(flankLayoutCss).toContain('flex-shrink: 0')
-    expect(flankLayoutCss).toContain('justify-content: space-between')
-    expect(flankLayoutCss).toContain('justify-content: flex-end')
-    expect(flankLayoutCss).toContain('min-width: 0')
-    expect(flankLayoutCss).toContain('min-height: 0')
-    expect(flankLayoutCss).toContain('flex-direction: row;')
-    expect(flankLayoutCss).toContain('flex-direction: row-reverse;')
-    expect(flankLayoutCss).toContain('flex-direction: column;')
-    expect(flankLayoutCss).toContain('flex-direction: column-reverse;')
-    expect(flankLayoutCss).not.toContain('--flank-layout-direction')
-    expect(flankLayoutCss).not.toContain('enter-active')
-    expect(flankLayoutCss).not.toContain('max-width')
-    expect(flankLayoutCss).not.toContain('max-height')
+    expect(FLANK_LAYOUT_STYLE).toContain('.flank-layout > .flank-layout__main')
+    expect(FLANK_LAYOUT_STYLE).toContain('flex: auto')
+    expect(FLANK_LAYOUT_STYLE).toContain('flex-shrink: 0')
+    expect(FLANK_LAYOUT_STYLE).toContain('justify-content: space-between')
+    expect(FLANK_LAYOUT_STYLE).toContain('justify-content: flex-end')
+    expect(FLANK_LAYOUT_STYLE).toContain('min-width: 0')
+    expect(FLANK_LAYOUT_STYLE).toContain('min-height: 0')
+    expect(FLANK_LAYOUT_STYLE).toContain('flex-direction: row;')
+    expect(FLANK_LAYOUT_STYLE).toContain('flex-direction: row-reverse;')
+    expect(FLANK_LAYOUT_STYLE).toContain('flex-direction: column;')
+    expect(FLANK_LAYOUT_STYLE).toContain('flex-direction: column-reverse;')
+    expect(FLANK_LAYOUT_STYLE).not.toContain('--flank-layout-direction')
+    expect(FLANK_LAYOUT_STYLE).not.toContain('enter-active')
+    expect(FLANK_LAYOUT_STYLE).not.toContain('max-width')
+    expect(FLANK_LAYOUT_STYLE).not.toContain('max-height')
   })
 })
 

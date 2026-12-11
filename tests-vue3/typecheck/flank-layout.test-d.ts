@@ -1,7 +1,7 @@
 import { describe, expectTypeOf, test } from 'vitest'
 import { createApp, h } from 'vue'
-import { FlankLayout, flankLayoutCss } from 'vue-flank-layout'
-import type { FlankChild, FlankDirection, FlankLayoutProps } from 'vue-flank-layout'
+import { FlankLayout } from 'vue-flank-layout'
+import type { FlankLayoutItem, FlankLayoutProps } from 'vue-flank-layout'
 
 describe('FlankLayout types', () => {
   test('should accept flank props from the published declarations', () => {
@@ -11,9 +11,10 @@ describe('FlankLayout types', () => {
       main: { style: 'flex: 1' },
       end: { class: ['e', { on: true }] },
     }
-    expectTypeOf(props.direction).toEqualTypeOf<FlankDirection | undefined>()
-    expectTypeOf<FlankChild['visible']>().toEqualTypeOf<boolean | undefined>()
-    expectTypeOf(flankLayoutCss).toBeString()
+    expectTypeOf(props.direction).toEqualTypeOf<
+      'row' | 'row-reverse' | 'column' | 'column-reverse' | undefined
+    >()
+    expectTypeOf<FlankLayoutItem['visible']>().toEqualTypeOf<boolean | undefined>()
     expectTypeOf(FlankLayout.install).toBeFunction()
   })
 
