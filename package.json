@@ -1,0 +1,62 @@
+{
+  "name": "vue-flank-layout",
+  "version": "0.1.0",
+  "description": "Start / main / end flank layout for Vue 2.7 and Vue 3, via vue-demi. Drop-in behavior of vue-mobius Flex.",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsdown",
+    "dev": "tsdown --watch",
+    "playground": "vite --config playground/vite.config.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.typecheck.json",
+    "test": "pnpm test:unit",
+    "test:unit": "run-p test:unit:run typecheck",
+    "test:unit:run": "vitest run",
+    "test:unit:watch": "vitest",
+    "test:integration": "pnpm test:integration:vue3",
+    "test:integration:vue2": "pnpm --filter tests-vue2 test",
+    "test:integration:vue3": "pnpm --filter tests-vue3 test",
+    "test:integration:all": "pnpm build && run-p test:integration:vue3 test:integration:vue2",
+    "prepublishOnly": "pnpm test:unit && pnpm test:integration:all"
+  },
+  "keywords": [
+    "vue",
+    "vue2",
+    "vue3",
+    "vue-demi",
+    "layout",
+    "flex",
+    "flank"
+  ],
+  "license": "MIT",
+  "peerDependencies": {
+    "vue": "^2.7.0 || ^3.3.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.1.1",
+    "@vue/test-utils": "^2.4.6",
+    "jsdom": "^26.1.0",
+    "npm-run-all2": "^9.0.4",
+    "tsdown": "0.23.7",
+    "typescript": "^5.8.3",
+    "vite": "^8.4.2",
+    "vitest": "^3.2.4",
+    "vue": "^3.5.16"
+  },
+  "dependencies": {
+    "vue-demi": "^0.14.10"
+  }
+}

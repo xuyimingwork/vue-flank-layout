@@ -1,0 +1,4 @@
+packages:
+  - '.'
+  - 'tests-vue3'
+  - 'tests-vue2'

@@ -1,0 +1,21 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "lib": ["ES2020", "DOM"],
+    "paths": {
+      "vue": ["./node_modules/vue/types/index.d.ts"]
+    }
+  },
+  "include": [
+    "integration/**/*.ts",
+    "helpers/**/*.ts",
+    "setup.ts",
+    "typecheck/**/*.ts"
+  ]
+}
