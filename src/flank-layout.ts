@@ -1,5 +1,11 @@
-import type { DefineComponent } from 'vue'
-import { defineComponent, getCurrentInstance, h, isVue2, type PropType } from 'vue-demi'
+import {
+  defineComponent,
+  getCurrentInstance,
+  h,
+  isVue2,
+  type DefineComponent,
+  type PropType,
+} from 'vue-demi'
 import { ensureFlankLayoutStyle } from './style'
 import type { FlankDirection, FlankLayoutItem, FlankLayoutProps } from './types'
 
