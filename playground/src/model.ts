@@ -5,20 +5,16 @@ export type RegionKey = (typeof regionKeys)[number]
 
 export type VisibleMode = 'auto' | 'show' | 'hide'
 export type ContentSize = 'short' | 'medium' | 'long'
-export type MotionName = '' | 'flank-fade' | 'flank-slide'
-export type AnimateMode = 'inherit' | 'flank-fade' | 'flank-slide' | 'off'
 export type FrameWidth = 'full' | '640' | '420'
 
 export interface RegionState {
   slot: boolean
   visible: VisibleMode
   content: ContentSize
-  animate: AnimateMode
 }
 
 export interface PlaygroundState {
   direction: FlankDirection
-  transition: MotionName
   start: RegionState
   main: RegionState
   end: RegionState
@@ -66,14 +62,12 @@ function region(partial?: Partial<RegionState>): RegionState {
     slot: true,
     visible: 'auto',
     content: 'short',
-    animate: 'inherit',
     ...partial,
   }
 }
 
 export function make(partial?: {
   direction?: FlankDirection
-  transition?: MotionName
   start?: Partial<RegionState>
   main?: Partial<RegionState>
   end?: Partial<RegionState>
@@ -83,7 +77,6 @@ export function make(partial?: {
 }): PlaygroundState {
   return {
     direction: partial?.direction ?? 'row',
-    transition: partial?.transition ?? '',
     start: region(partial?.start),
     main: region(partial?.main),
     end: region(partial?.end),
@@ -148,16 +141,6 @@ export const presets: Preset[] = [
     }),
   },
   {
-    id: 'motion',
-    label: '过渡',
-    summary: '根上的名字作用到各栏，单栏的 animate 可以盖掉或关掉。',
-    state: make({
-      transition: 'flank-fade',
-      start: { animate: 'flank-slide' },
-      end: { animate: 'off' },
-    }),
-  },
-  {
     id: 'scroll',
     label: '滚动',
     summary: '主栏在自己内部滚动，页头和页尾留在原位。',
@@ -175,7 +158,7 @@ export const presets: Preset[] = [
   },
 ]
 
-/** Same rule as `regions` in src/flank-layout.ts: `visible` wins over the slot. */
+/** Same rule as FlankLayout: a boolean `visible` wins over the slot. */
 export function activeRegions(state: PlaygroundState): RegionKey[] {
   return regionKeys.filter((key) => {
     const item = state[key]
@@ -215,25 +198,10 @@ export function activeRules(state: PlaygroundState): string[] {
       rules.push(`${key} 没有插槽，但 visible 为 true，所以留下一个空节点。`)
     }
   }
-  if (usesMotion(state)) {
-    rules.push('过渡名交给 <Transition>。对应 CSS 由页面提供，组件不注入。')
-  }
   if (state.bindClassStyle) {
     rules.push('main 的描边和 end 的条纹来自区域自己的 class、style。')
   }
   return rules
-}
-
-/** Same choice as `transitionNameFor` in src/flank-layout.ts. */
-export function resolvedMotion(state: PlaygroundState, key: RegionKey): MotionName | 'flank-fade' | 'flank-slide' | '' {
-  const mode = state[key].animate
-  if (mode === 'off') return ''
-  if (mode === 'inherit') return state.transition
-  return mode
-}
-
-export function usesMotion(state: PlaygroundState): boolean {
-  return regionKeys.some((key) => resolvedMotion(state, key) !== '')
 }
 
 export function childProp(key: RegionKey, state: PlaygroundState): FlankChild | undefined {
@@ -241,8 +209,6 @@ export function childProp(key: RegionKey, state: PlaygroundState): FlankChild | 
   const child: FlankChild = {}
   if (item.visible === 'show') child.visible = true
   if (item.visible === 'hide') child.visible = false
-  if (item.animate === 'off') child.animate = ''
-  if (item.animate === 'flank-fade' || item.animate === 'flank-slide') child.animate = item.animate
   if (state.bindClassStyle && key === 'main') {
     child.class = 'flank-demo-focus'
     child.style = { boxShadow: 'inset 0 0 0 2px #221e1a' }
@@ -273,7 +239,6 @@ function slotText(key: RegionKey, size: ContentSize): string {
 function formatChild(child: FlankChild): string {
   const parts: string[] = []
   if (typeof child.visible === 'boolean') parts.push(`visible: ${child.visible}`)
-  if (child.animate !== undefined) parts.push(`animate: '${child.animate}'`)
   if (typeof child.class === 'string') parts.push(`class: '${child.class}'`)
   if (child.class && typeof child.class === 'object' && !Array.isArray(child.class)) {
     const flags = Object.entries(child.class)
@@ -301,7 +266,6 @@ function indent(text: string, spaces: number): string {
 export function snippet(state: PlaygroundState): string {
   const props: string[] = []
   if (state.direction !== 'row') props.push(`direction="${state.direction}"`)
-  if (state.transition) props.push(`transition="${state.transition}"`)
   for (const key of regionKeys) {
     const child = childProp(key, state)
     if (child) props.push(`:${key}="${formatChild(child)}"`)
@@ -334,7 +298,6 @@ export function snippet(state: PlaygroundState): string {
 export function serialize(state: PlaygroundState): string {
   return JSON.stringify({
     direction: state.direction,
-    transition: state.transition,
     start: { ...state.start },
     main: { ...state.main },
     end: { ...state.end },
@@ -346,7 +309,6 @@ export function serialize(state: PlaygroundState): string {
 
 export function applyState(target: PlaygroundState, source: PlaygroundState): void {
   target.direction = source.direction
-  target.transition = source.transition
   target.bindClassStyle = source.bindClassStyle
   target.frameHeight = source.frameHeight
   target.frameWidth = source.frameWidth
@@ -354,7 +316,6 @@ export function applyState(target: PlaygroundState, source: PlaygroundState): vo
     target[key].slot = source[key].slot
     target[key].visible = source[key].visible
     target[key].content = source[key].content
-    target[key].animate = source[key].animate
   }
 }
 

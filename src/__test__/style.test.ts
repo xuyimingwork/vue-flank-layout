@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { flankLayoutCss, FLANK_LAYOUT_STYLE_ID, ensureFlankLayoutStyle } from '../style'
 
 describe('flankLayoutCss', () => {
-  it('should keep region and placement rules without transition css', () => {
+  it('should keep region and placement rules', () => {
     expect(flankLayoutCss).toContain('.flank-layout > .flank-layout__main')
     expect(flankLayoutCss).toContain('flex: auto')
     expect(flankLayoutCss).toContain('flex-shrink: 0')

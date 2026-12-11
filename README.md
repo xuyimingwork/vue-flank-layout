@@ -63,10 +63,7 @@ Vue 3：`app.use(FlankLayout)`。
 | Prop | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `direction` | `'row' \| 'row-reverse' \| 'column' \| 'column-reverse'` | `'row'` | 主轴方向 |
-| `transition` | `string` | — | 区域的 `<Transition>` name。不传则不包过渡，样式由使用者提供 |
-| `start` / `main` / `end` | `{ visible?: boolean, style?: Style, class?: Class, animate?: string }` | — | 区域配置。`animate` 是该区域自己的过渡名，会覆盖根上的 `transition` |
-
-区域默认直接渲染。传入 `transition` 或某个区域的 `animate` 时，组件只把这个名字交给 `<Transition>`，不注入过渡样式。只想让部分区域动画时，把名字写在那些区域的 `animate` 上。
+| `start` / `main` / `end` | `{ visible?: boolean, style?: Style, class?: Class }` | — | 区域配置 |
 
 只剩 `end` 时靠向主轴末端（`justify-content: flex-end`）。只有 `start` 和 `end` 时两端对齐（`space-between`）。
 
@@ -80,7 +77,7 @@ Vue 3：`app.use(FlankLayout)`。
 pnpm playground
 ```
 
-本地页面按组件的实际规则排开：主轴方向、插槽和 `visible`、只剩末端、只有两侧、纵向父级高度、主栏滚动，以及调用方自己提供的过渡样式。
+本地页面按组件的实际规则排开：主轴方向、插槽和 `visible`、只剩末端、只有两侧、纵向父级高度、主栏滚动。
 
 ## 脚本
 

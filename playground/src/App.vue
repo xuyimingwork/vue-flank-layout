@@ -15,21 +15,16 @@ import {
   regionMeta,
   make,
   regionStatus,
-  resolvedMotion,
   serialize,
   snippet,
-  usesMotion,
   visibleModes,
   type PlaygroundState,
   type RegionKey,
 } from './model'
-import { transitionCss } from './transition-css'
 
 const state = reactive<PlaygroundState>(make())
 const frameEl = ref<HTMLElement | null>(null)
-const codeTab = ref<'vue' | 'css'>('vue')
 const copied = ref(false)
-const sampleOn = ref(true)
 
 const matched = computed(() => presets.find((preset) => serialize(preset.state) === serialize(state)))
 const rules = computed(() => activeRules(state))
@@ -39,15 +34,6 @@ const children = computed(() => ({
   end: childProp('end', state),
 }))
 const vueSnippet = computed(() => snippet(state))
-const codeText = computed(() => (codeTab.value === 'css' ? transitionCss : vueSnippet.value))
-const codeHint = computed(() => {
-  if (codeTab.value === 'css') {
-    return usesMotion(state)
-      ? '这些类名要由页面提供。组件只把名字交给 Transition，样式进了 #flank-playground-transition。'
-      : '当前没有用到过渡名。真要动画时，类名仍由页面提供，组件不会注入。'
-  }
-  return '跟预览同一套 props。纵向或收窄父级时，会带上父级尺寸。'
-})
 const axisLine = computed(() => {
   const origin = directionOrigin[state.direction]
   const column = state.direction.startsWith('column')
@@ -61,14 +47,6 @@ const frameStyle = computed(() => ({
   height: `${state.frameHeight}px`,
   width: state.frameWidth === 'full' ? '100%' : `${state.frameWidth}px`,
 }))
-const sampleName = computed(() => {
-  if (state.transition) return state.transition
-  for (const key of regionKeys) {
-    const name = resolvedMotion(state, key)
-    if (name) return name
-  }
-  return 'flank-fade'
-})
 const visualAxis = computed(() => (state.direction.startsWith('column') ? '从上到下' : '从左到右'))
 const empty = computed(() => activeRegions(state).length === 0)
 
@@ -95,7 +73,6 @@ interface LiveSnapshot {
   regions: RegionSnapshot[]
   domOrder: string[]
   visualOrder: string[]
-  leaving: string[]
 }
 
 function blankRegion(key: RegionKey): RegionSnapshot {
@@ -123,7 +100,6 @@ const live = ref<LiveSnapshot>({
   regions: regionKeys.map(blankRegion),
   domOrder: [],
   visualOrder: [],
-  leaving: [],
 })
 
 let observer: ResizeObserver | undefined
@@ -158,7 +134,6 @@ function measure() {
     return Math.abs(delta) > 1 ? delta : 0
   })
   const domOrder = present.map((region) => region.key)
-  const logical = new Set(activeRegions(state))
   live.value = {
     classes: [...root.classList],
     flexDirection: style.flexDirection,
@@ -168,7 +143,6 @@ function measure() {
     regions,
     domOrder,
     visualOrder: visual.map((region) => region.key),
-    leaving: domOrder.filter((key) => !logical.has(key)),
   }
 }
 
@@ -194,11 +168,10 @@ watch(
     await nextTick()
     bindObserver()
     measure()
-    window.setTimeout(measure, 360)
   },
 )
 
-watch(codeText, () => {
+watch(vueSnippet, () => {
   copied.value = false
 })
 
@@ -208,29 +181,13 @@ function selectPreset(next: PlaygroundState) {
   applyState(state, next)
 }
 
-function motionLine(key: RegionKey): string {
-  const mode = state[key].animate
-  const name = resolvedMotion(state, key)
-  if (mode === 'off') return '无，本区域关闭'
-  if (!name) return '无'
-  if (mode === 'inherit') return `${name}，跟随根`
-  return `${name}，覆盖根`
-}
-
 function orderText(keys: string[]): string {
   return keys.length ? keys.join(' → ') : '无'
 }
 
-async function playSample() {
-  sampleOn.value = false
-  await nextTick()
-  await new Promise((resolve) => window.setTimeout(resolve, 40))
-  sampleOn.value = true
-}
-
 async function copyActive() {
   try {
-    await navigator.clipboard.writeText(codeText.value)
+    await navigator.clipboard.writeText(vueSnippet.value)
     copied.value = true
   } catch {
     copied.value = false
@@ -322,43 +279,7 @@ async function copyActive() {
                 </button>
               </div>
             </div>
-            <div class="field">
-              <span>动画</span>
-              <select v-model="state[key].animate" :aria-label="`${regionMeta[key].title}动画`">
-                <option value="inherit">跟随根</option>
-                <option value="flank-fade">淡入</option>
-                <option value="flank-slide">滑入</option>
-                <option value="off">关闭</option>
-              </select>
-            </div>
           </article>
-        </section>
-
-        <section class="group">
-          <h2>过渡</h2>
-          <p class="hint">根上的 transition 作用到各栏。某一栏的 animate 可以换名字，或写成空字符串关掉。</p>
-          <div class="seg" role="group" aria-label="根过渡">
-            <button type="button" :aria-pressed="state.transition === ''" @click="state.transition = ''">无</button>
-            <button type="button" :aria-pressed="state.transition === 'flank-fade'" @click="state.transition = 'flank-fade'">
-              淡入
-            </button>
-            <button type="button" :aria-pressed="state.transition === 'flank-slide'" @click="state.transition = 'flank-slide'">
-              滑入
-            </button>
-          </div>
-          <ul class="resolve">
-            <li v-for="key in regionKeys" :key="key">
-              <code>{{ key }}</code>
-              <span>{{ motionLine(key) }}</span>
-            </li>
-          </ul>
-          <div class="sample">
-            <button type="button" @click="playSample">播放 {{ sampleName }}</button>
-            <Transition :name="sampleName">
-              <span v-if="sampleOn" :key="sampleName" class="sample-chip">试样</span>
-            </Transition>
-          </div>
-          <p class="hint">试样确认页面里的过渡 CSS。布局里把一栏勾掉再勾上，走的是同一套名字。</p>
         </section>
 
         <section class="group">
@@ -394,7 +315,6 @@ async function copyActive() {
           <div ref="frameEl" class="stage-frame" :style="frameStyle">
             <FlankLayout
               :direction="state.direction"
-              :transition="state.transition || undefined"
               :start="children.start"
               :main="children.main"
               :end="children.end"
@@ -434,7 +354,6 @@ async function copyActive() {
             <p class="hint">
               DOM {{ orderText(live.domOrder) }} · 视觉{{ visualAxis }} {{ orderText(live.visualOrder) }}
             </p>
-            <p v-if="live.leaving.length" class="hint">{{ live.leaving.join('、') }} 正在离开，节点还会留一会儿。</p>
             <table class="measure">
               <thead>
                 <tr>
@@ -459,14 +378,11 @@ async function copyActive() {
 
           <section class="panel">
             <header class="panel-head">
-              <div class="seg" role="group" aria-label="代码">
-                <button type="button" :aria-pressed="codeTab === 'vue'" @click="codeTab = 'vue'">组件</button>
-                <button type="button" :aria-pressed="codeTab === 'css'" @click="codeTab = 'css'">过渡 CSS</button>
-              </div>
+              <h2>组件</h2>
               <button type="button" class="ghost" @click="copyActive">{{ copied ? '已复制' : '复制' }}</button>
             </header>
-            <p class="hint">{{ codeHint }}</p>
-            <pre class="code">{{ codeText }}</pre>
+            <p class="hint">跟预览同一套 props。纵向或收窄父级时，会带上父级尺寸。</p>
+            <pre class="code">{{ vueSnippet }}</pre>
           </section>
         </div>
       </div>

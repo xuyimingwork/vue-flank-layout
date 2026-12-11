@@ -157,76 +157,6 @@ describe('FlankLayout', () => {
     })
   })
 
-  describe('transition', () => {
-    it('should use the given name when transition is set', () => {
-      const wrapper = mountLayout(
-        { direction: 'column', transition: 'slide' },
-        { default: 'M', end: 'E' },
-      )
-      expect(wrapper.findAllComponents(Transition).map((node) => node.props('name'))).toEqual([
-        'slide',
-        'slide',
-      ])
-    })
-
-    it('should let a region animate name override the layout transition', () => {
-      const wrapper = mountLayout(
-        {
-          transition: 'fade',
-          start: { animate: 'slide' },
-        },
-        { start: 'S', default: 'M', end: 'E' },
-      )
-      expect(wrapper.findAllComponents(Transition).map((node) => node.props('name'))).toEqual([
-        'slide',
-        'fade',
-        'fade',
-      ])
-    })
-
-    it('should keep the transition mounted when a shown region hides', async () => {
-      const visible = ref(true)
-      const Host = defineComponent({
-        setup() {
-          return () =>
-            h(
-              FlankLayout,
-              { transition: 'fade', end: { visible: visible.value } },
-              {
-                default: () => h('span', 'M'),
-                end: () => h('span', 'E'),
-              },
-            )
-        },
-      })
-      const wrapper = mount(Host)
-      wrappers.push(wrapper)
-      expect(wrapper.findAllComponents(Transition).map((node) => node.props('name'))).toEqual([
-        'fade',
-        'fade',
-      ])
-
-      visible.value = false
-      await nextTick()
-      expect(wrapper.findAllComponents(Transition).map((node) => node.props('name'))).toEqual([
-        'fade',
-        'fade',
-      ])
-      expect(wrapper.get('.flank-layout').classes()).toContain('flank-layout--children-main')
-    })
-
-    it('should transition one region when only that region sets animate', () => {
-      const wrapper = mountLayout(
-        { direction: 'column', end: { animate: 'fade' } },
-        { default: 'M', end: 'E' },
-      )
-      expect(wrapper.findAllComponents(Transition)).toHaveLength(1)
-      expect(wrapper.findComponent(Transition).props('name')).toBe('fade')
-      expect(wrapper.get('.flank-layout__main').text()).toBe('M')
-      expect(wrapper.get('.flank-layout__end').text()).toBe('E')
-    })
-  })
-
   describe('child options', () => {
     it('should apply class and style on a region when child config provides them', () => {
       const wrapper = mountLayout(
@@ -319,22 +249,6 @@ describe('FlankLayout', () => {
       expect(html).toContain('flank-layout__main')
       expect(html).toContain('flank-layout__end')
       expect(html).toContain('S')
-      expect(html).toContain('M')
-      expect(html).toContain('E')
-    })
-
-    it('should render regions when transition is enabled', async () => {
-      const app = createSSRApp({
-        render() {
-          return h(FlankLayout, { transition: 'slide', end: { animate: 'grow' } }, {
-            default: () => 'M',
-            end: () => 'E',
-          })
-        },
-      })
-      const html = await renderToString(app)
-      expect(html).toContain('flank-layout__main')
-      expect(html).toContain('flank-layout__end')
       expect(html).toContain('M')
       expect(html).toContain('E')
     })

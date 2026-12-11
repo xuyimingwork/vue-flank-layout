@@ -85,24 +85,6 @@ describe('FlankLayout', () => {
     expect(wrapper.classes()).toContain('flank-layout--children-main-end')
   })
 
-  it('should wrap regions in the configured transition', () => {
-    const wrapper = mount(FlankLayout, {
-      props: {
-        direction: 'column',
-        transition: 'slide',
-        end: { animate: 'grow' },
-      },
-      slots: { default: 'M', end: 'E' },
-    })
-    wrappers.push(wrapper)
-    expect(wrapper.findAllComponents({ name: 'Transition' }).map((node) => node.props('name'))).toEqual([
-      'slide',
-      'grow',
-    ])
-    expect(wrapper.get('.flank-layout__main').text()).toBe('M')
-    expect(wrapper.get('.flank-layout__end').text()).toBe('E')
-  })
-
   it('should register the component when install is called', () => {
     const wrapper = mount(defineComponent({ setup: () => () => h('div') }))
     wrappers.push(wrapper)

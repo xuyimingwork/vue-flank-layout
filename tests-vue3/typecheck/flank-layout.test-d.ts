@@ -1,20 +1,17 @@
 import { describe, expectTypeOf, test } from 'vitest'
 import { createApp, h } from 'vue'
 import { FlankLayout, flankLayoutCss } from 'vue-flank-layout'
-import type { FlankChild, FlankDirection, FlankLayoutProps, FlankTransition } from 'vue-flank-layout'
+import type { FlankChild, FlankDirection, FlankLayoutProps } from 'vue-flank-layout'
 
 describe('FlankLayout types', () => {
   test('should accept flank props from the published declarations', () => {
     const props: FlankLayoutProps = {
       direction: 'column',
-      transition: 'slide',
-      start: { visible: true, class: 's', style: { width: '8px' }, animate: 'slide' },
+      start: { visible: true, class: 's', style: { width: '8px' } },
       main: { style: 'flex: 1' },
-      end: { class: ['e', { on: true }], animate: 'fade' },
+      end: { class: ['e', { on: true }] },
     }
     expectTypeOf(props.direction).toEqualTypeOf<FlankDirection | undefined>()
-    expectTypeOf(props.transition).toEqualTypeOf<FlankTransition | undefined>()
-    expectTypeOf<FlankChild['animate']>().toEqualTypeOf<FlankTransition | undefined>()
     expectTypeOf<FlankChild['visible']>().toEqualTypeOf<boolean | undefined>()
     expectTypeOf(flankLayoutCss).toBeString()
     expectTypeOf(FlankLayout.install).toBeFunction()
@@ -27,17 +24,9 @@ describe('FlankLayout types', () => {
           h(FlankLayout, {
             class: 'extra',
             direction: 'row-reverse',
-            transition: 'slide',
             start: { visible: false },
           })
       },
-    })
-  })
-
-  test('should reject a boolean transition', () => {
-    h(FlankLayout, {
-      // @ts-expect-error transition is a name string
-      transition: true,
     })
   })
 

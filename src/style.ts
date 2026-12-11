@@ -1,7 +1,6 @@
 /**
  * Layout rules ported from vue-mobius Flex.
  * Class block is `flank-layout` (the Flex block was `mo-flex`).
- * Transition CSS is not included; callers style the `<Transition>` name they pass.
  */
 export const flankLayoutCss: string = `
 .flank-layout {

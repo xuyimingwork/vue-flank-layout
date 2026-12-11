@@ -5,10 +5,6 @@ import { mountFlank } from '../helpers/mount'
 
 const mounted: Array<{ destroy(): void }> = []
 
-interface Vue2Child {
-  componentOptions?: { propsData?: { name?: string } }
-}
-
 afterEach(() => {
   while (mounted.length) mounted.pop()?.destroy()
 })
@@ -129,43 +125,6 @@ describe('FlankLayout', () => {
     await nextTick()
     expect(el.classList.contains('flank-layout--children-main')).toBe(true)
     expect(el.classList.contains('flank-layout--children-start-main')).toBe(false)
-  })
-
-  it('should wrap regions in the configured transition under Vue 2.7', () => {
-    const Host = {
-      setup() {
-        return () =>
-          h(FlankLayout as never, {
-            props: {
-              direction: 'column',
-              transition: 'slide',
-              end: { animate: 'grow' },
-            },
-            scopedSlots: {
-              default: () => h('span', 'M'),
-              end: () => h('span', 'E'),
-            },
-          })
-      },
-    }
-    const vm = new Vue(Host as never)
-    vm.$mount()
-    document.body.appendChild(vm.$el)
-    mounted.push({
-      destroy() {
-        vm.$destroy()
-        vm.$el.parentNode?.removeChild(vm.$el)
-      },
-    })
-    const el = vm.$el as HTMLElement
-    expect(el.querySelector('.flank-layout__main')?.textContent).toBe('M')
-    expect(el.querySelector('.flank-layout__end')?.textContent).toBe('E')
-    const layout = vm.$children[0] as { _vnode?: { children?: Vue2Child[] } }
-    const names = (layout._vnode?.children ?? []).flatMap((child) => {
-      const name = child.componentOptions?.propsData?.name
-      return typeof name === 'string' ? [name] : []
-    })
-    expect(names).toEqual(['slide', 'grow'])
   })
 
   it('should register FlankLayout when installed on Vue', () => {

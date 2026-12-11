@@ -8,7 +8,6 @@ export type {
   FlankLayoutComponent,
   FlankLayoutProps,
   FlankStyle,
-  FlankTransition,
 } from './types'
 
 export { FlankLayout as default } from './flank-layout'

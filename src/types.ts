@@ -11,23 +11,15 @@ export type FlankStyle =
 /** Class binding accepted on a flank region. */
 export type FlankClass = string | Record<string, boolean> | Array<string | Record<string, boolean>>
 
-/** `<Transition>` name for a region. The matching CSS belongs to the caller. */
-export type FlankTransition = string
-
-/**
- * One of the three regions. Same shape as vue-mobius `Flex` child config.
- * `animate` overrides the layout `transition` prop for this region.
- */
+/** One of the three regions. Same shape as vue-mobius `Flex` child config. */
 export interface FlankChild {
   visible?: boolean
   style?: FlankStyle
   class?: FlankClass
-  animate?: FlankTransition
 }
 
 export interface FlankLayoutProps {
   direction?: FlankDirection
-  transition?: FlankTransition
   start?: FlankChild
   main?: FlankChild
   end?: FlankChild
