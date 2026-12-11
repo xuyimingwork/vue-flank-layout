@@ -116,17 +116,19 @@ const FlankLayoutOptions = defineComponent({
         `${BLOCK}--${props.direction}`,
         names.length > 0 ? `${BLOCK}--children-${names.join('-')}` : '',
       ].filter(Boolean)
-      const data: Record<string, unknown> = {
-        class: ownClass,
-      }
-      // Vue 2 keeps @click on component listeners. Copy them onto the root so a
-      // native click reaches the handler, the same as Vue 3 fallthrough.
-      if (isVue2) {
-        data.on = (instance?.proxy as { $listeners?: Record<string, unknown> } | null)?.$listeners
-      }
       return h(
         'div',
-        data,
+        {
+          class: ownClass,
+          // Vue 2's h() data uses `on` for native listeners. @click stays on
+          // $listeners and does not fall through, so copy it onto the root.
+          // Vue 3 applies the listener itself; passing `on` there would be an attribute.
+          ...(isVue2
+            ? {
+                on: (instance?.proxy as { $listeners?: Record<string, unknown> } | null)?.$listeners,
+              }
+            : {}),
+        },
         REGION_KEYS.flatMap((key) => {
           const node = renderRegion(key, names.includes(key), held.includes(key))
           return node ? [node] : []
